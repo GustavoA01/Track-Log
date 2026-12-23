@@ -42,11 +42,11 @@ describe("BackButton", () => {
     expect(back).toHaveBeenCalledTimes(1);
   });
 
-  it("calls router.push when href is provided", async () => {
-    const push = jest.fn();
+  it("calls router.replace when href is provided", async () => {
+    const replace = jest.fn();
     mockUseRouter.mockReturnValue({
-      push,
-      replace: jest.fn(),
+      push: jest.fn(),
+      replace,
       refresh: jest.fn(),
       back: jest.fn(),
       forward: jest.fn(),
@@ -58,6 +58,6 @@ describe("BackButton", () => {
 
     await user.click(screen.getByRole("button", { name: /voltar/i }));
 
-    expect(push).toHaveBeenCalledWith("/biblioteca");
+    expect(replace).toHaveBeenCalledWith("/biblioteca");
   });
 });

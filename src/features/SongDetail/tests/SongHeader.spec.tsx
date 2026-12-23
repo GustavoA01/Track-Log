@@ -37,10 +37,10 @@ describe("SongHeader", () => {
   });
 
   it("navigates back using backHref", async () => {
-    const push = jest.fn();
+    const replace = jest.fn();
     mockUseRouter.mockReturnValue({
-      push,
-      replace: jest.fn(),
+      push: jest.fn(),
+      replace,
       refresh: jest.fn(),
       back: jest.fn(),
       forward: jest.fn(),
@@ -59,7 +59,23 @@ describe("SongHeader", () => {
 
     await user.click(screen.getByRole("button", { name: /voltar/i }));
 
-    expect(push).toHaveBeenCalledWith("/biblioteca");
+    expect(replace).toHaveBeenCalledWith("/biblioteca");
+  });
+
+  it("keeps the historico source on the edit link", () => {
+    render(
+      <SongHeader
+        songId="song-1"
+        backHref="/historico"
+        from="historico"
+        onDelete={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: /editar/i })).toHaveAttribute(
+      "href",
+      "/musica/nova/?songId=song-1&from=historico",
+    );
   });
 
   it("calls onDelete when delete is clicked", async () => {

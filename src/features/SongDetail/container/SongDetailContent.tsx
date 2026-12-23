@@ -13,6 +13,7 @@ import { DeleteSongDialog } from "./DeleteSongDialog";
 import { SongHeader } from "../components/SongHeader";
 import { HeroSection } from "./HeroSection";
 import { SongFoldersSection } from "./SongFoldersSection";
+import type { SongDetailFrom } from "@/utils/navigation";
 import { useSongDetailContent } from "../hooks/useSongDetailContent";
 
 type SongDetailContentProps = {
@@ -20,6 +21,7 @@ type SongDetailContentProps = {
   sessions: PracticeSessionType[];
   folders: FolderType[];
   backHref: string;
+  from?: SongDetailFrom;
 };
 
 export const SongDetailContent = ({
@@ -27,6 +29,7 @@ export const SongDetailContent = ({
   sessions,
   folders,
   backHref,
+  from,
 }: SongDetailContentProps) => {
   const {
     song,
@@ -69,6 +72,7 @@ export const SongDetailContent = ({
       <SongHeader
         songId={song.id}
         backHref={backHref}
+        from={from}
         onDelete={() => setDeleteDialogOpen(true)}
       />
 
@@ -94,7 +98,7 @@ export const SongDetailContent = ({
             }
           />
 
-          <SongNotes songId={song.id} notes={song.notes} />
+          <SongNotes songId={song.id} notes={song.notes} from={from} />
 
           <section className="space-y-4">
             <div>

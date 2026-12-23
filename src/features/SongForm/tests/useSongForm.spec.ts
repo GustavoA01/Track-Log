@@ -7,13 +7,12 @@ import { useUpdateSongMutation } from "../hooks/useUpdateSongMutation";
 
 const createSongFn = jest.fn();
 const updateSongFn = jest.fn();
-const back = jest.fn();
+const replace = jest.fn();
 
 jest.mock("../hooks/useCreateSongMutation", () => ({
   useCreateSongMutation: jest.fn(() => ({
     createSongFn,
     isPending: false,
-    goBack: back,
   })),
 }));
 
@@ -26,9 +25,9 @@ jest.mock("../hooks/useUpdateSongMutation", () => ({
 
 jest.mock("next/navigation", () => ({
   useRouter: jest.fn(() => ({
-    back,
+    back: jest.fn(),
     push: jest.fn(),
-    replace: jest.fn(),
+    replace,
     refresh: jest.fn(),
     forward: jest.fn(),
     prefetch: jest.fn(),
@@ -51,7 +50,6 @@ describe("useSongForm", () => {
     mockUseCreateSongMutation.mockReturnValue({
       createSongFn,
       isPending: false,
-      goBack: back,
     });
 
     mockUseUpdateSongMutation.mockReturnValue({
@@ -123,7 +121,6 @@ describe("useSongForm", () => {
     mockUseCreateSongMutation.mockReturnValue({
       createSongFn,
       isPending: true,
-      goBack: back,
     });
 
     const { result } = renderHook(() => useSongForm());
@@ -131,14 +128,26 @@ describe("useSongForm", () => {
     expect(result.current.isSaving).toBe(true);
   });
 
-  it("calls router.back on cancel", () => {
+  it("returns home on cancel when creating", () => {
     const { result } = renderHook(() => useSongForm());
 
     act(() => {
       result.current.handleCancel();
     });
 
-    expect(back).toHaveBeenCalledTimes(1);
+    expect(replace).toHaveBeenCalledWith("/");
+  });
+
+  it("returns to the song detail on cancel when editing", () => {
+    const { result } = renderHook(() =>
+      useSongForm(song, undefined, "historico"),
+    );
+
+    act(() => {
+      result.current.handleCancel();
+    });
+
+    expect(replace).toHaveBeenCalledWith("/musica/song-1?from=historico");
   });
 
   it("watches imageUrl changes", () => {

@@ -7,9 +7,10 @@ import { cn } from "@/lib/utils";
 type BackButtonProps = {
   className?: string;
   href?: string;
+  disabled?: boolean;
 };
 
-export const BackButton = ({ className, href }: BackButtonProps) => {
+export const BackButton = ({ className, href, disabled }: BackButtonProps) => {
   const router = useRouter();
   const buttonClassName = cn(
     "max-sm:border max-sm:p-2 max-sm:border-border",
@@ -17,7 +18,7 @@ export const BackButton = ({ className, href }: BackButtonProps) => {
   );
 
   const handleClick = () => {
-    if (href) router.push(href);
+    if (href) router.replace(href);
     else router.back();
   };
 
@@ -25,6 +26,7 @@ export const BackButton = ({ className, href }: BackButtonProps) => {
     <Button
       variant="ghost"
       size="sm"
+      disabled={disabled}
       className={cn(
         buttonVariants({ variant: "ghost", size: "sm" }),
         buttonClassName,

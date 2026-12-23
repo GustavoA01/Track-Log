@@ -12,6 +12,7 @@ import type { FolderType, SongType } from "@/data/types";
 import { FormFieldLabel } from "@/features/SongForm/components/FormFieldLabel";
 import { FormFooter } from "@/features/SongForm/components/FormFooter";
 import { SongImagePreview } from "@/components/SongImagePreview";
+import type { SongDetailFrom } from "@/utils/navigation";
 import { useSongForm } from "../hooks/useSongForm";
 import { BasicFields } from "./BasicFields";
 import { ExtraFields } from "./ExtraFields";
@@ -22,6 +23,8 @@ type SongFormProps = {
   folders?: FolderType[];
   initialFolderIds?: string[];
   focusNotes?: boolean;
+  from?: SongDetailFrom;
+  onSavingChange?: (isSaving: boolean) => void;
 };
 
 export const SongForm = ({
@@ -29,6 +32,8 @@ export const SongForm = ({
   folders = [],
   initialFolderIds,
   focusNotes = false,
+  from,
+  onSavingChange,
 }: SongFormProps) => {
   const {
     methods,
@@ -39,7 +44,7 @@ export const SongForm = ({
     handleCancel,
     imageUrl,
     register,
-  } = useSongForm(song, initialFolderIds);
+  } = useSongForm(song, initialFolderIds, from);
 
   useEffect(() => {
     if (song) {
@@ -54,6 +59,10 @@ export const SongForm = ({
       });
     }
   }, [song, initialFolderIds, reset]);
+
+  useEffect(() => {
+    onSavingChange?.(isSaving);
+  }, [isSaving, onSavingChange]);
 
   return (
     <Card>

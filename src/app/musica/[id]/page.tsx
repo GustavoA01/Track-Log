@@ -3,7 +3,7 @@ import { getFolders } from "@/actions/folders/getFolders";
 import { getSessionsBySongId } from "@/actions/sessions/getSessionsBySongId";
 import { getSongById } from "@/actions/songs/getSongById";
 import { SongDetailContent } from "@/features/SongDetail/container/SongDetailContent";
-import { getSongDetailBackHref } from "@/utils/navigation";
+import { getSongDetailBackHref, parseSongDetailFrom } from "@/utils/navigation";
 import { Suspense } from "react";
 import DetailsLoading from "./loading";
 
@@ -15,6 +15,7 @@ type MusicPageProps = {
 const MusicPage = async ({ params, searchParams }: MusicPageProps) => {
   const { id } = await params;
   const { from } = await searchParams;
+  const detailFrom = parseSongDetailFrom(from);
   const [song, sessions, folders] = await Promise.all([
     getSongById(id),
     getSessionsBySongId(id),
@@ -29,7 +30,8 @@ const MusicPage = async ({ params, searchParams }: MusicPageProps) => {
         song={song}
         sessions={sessions}
         folders={folders}
-        backHref={getSongDetailBackHref(from)}
+        backHref={getSongDetailBackHref(detailFrom)}
+        from={detailFrom}
       />
     </Suspense>
   );

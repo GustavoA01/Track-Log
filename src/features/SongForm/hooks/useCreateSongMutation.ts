@@ -4,19 +4,18 @@ import { createSong } from "@/actions/songs/createSong";
 import type { CreateSongInput } from "@/data/types/actions";
 import { songKeys } from "@/services/query/song-keys";
 import { useRouter } from "next/navigation";
+import { getSongDetailHref } from "@/utils/navigation";
 
 export const useCreateSongMutation = () => {
   const queryClient = useQueryClient();
-  const { back, push } = useRouter();
+  const { replace } = useRouter();
 
   const { mutateAsync: createSongFn, isPending } = useMutation({
     mutationFn: (data: CreateSongInput) => createSong(data),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: songKeys.all });
       toast.success("Música criada com sucesso!");
-      setTimeout(() => {
-        push(`/musica/${data.id}`);
-      }, 800);
+      replace(getSongDetailHref(data.id));
     },
     onError: (error) => {
       toast.error(
@@ -30,6 +29,5 @@ export const useCreateSongMutation = () => {
   return {
     createSongFn,
     isPending,
-    goBack: back,
   };
 };

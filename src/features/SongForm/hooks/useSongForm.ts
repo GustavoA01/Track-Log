@@ -7,17 +7,19 @@ import {
   songFormSchema,
   type SongFormValuesType,
 } from "@/data/schemas/song-form";
+import { getSongDetailHref, type SongDetailFrom } from "@/utils/navigation";
 import { useCreateSongMutation } from "./useCreateSongMutation";
 import { useUpdateSongMutation } from "./useUpdateSongMutation";
 
 export const useSongForm = (
   song?: SongType | null,
   initialFolderIds?: string[],
+  from?: SongDetailFrom,
 ) => {
-  const { back } = useRouter();
+  const { replace } = useRouter();
   const isEditing = Boolean(song?.id);
   const { createSongFn, isPending: isCreating } = useCreateSongMutation();
-  const { updateSongFn, isPending: isUpdating } = useUpdateSongMutation();
+  const { updateSongFn, isPending: isUpdating } = useUpdateSongMutation(from);
 
   const methods = useForm<SongFormValuesType>({
     resolver: zodResolver(songFormSchema),
@@ -39,12 +41,16 @@ export const useSongForm = (
     await createSongFn(data);
   };
 
+  const handleCancel = () => {
+    replace(song?.id ? getSongDetailHref(song.id, from) : "/");
+  };
+
   return {
     methods,
     reset: methods.reset,
     register: methods.register,
     handleSubmit: methods.handleSubmit(onSubmit),
-    handleCancel: back,
+    handleCancel,
     imageUrl,
     isSaving: isCreating || isUpdating,
     isEditing,

@@ -5,26 +5,25 @@ import { toast } from "sonner";
 import { updateSong } from "@/actions/songs/updateSong";
 import type { SongFormValuesType } from "@/data/schemas/song-form";
 import { songKeys } from "@/services/query/song-keys";
+import { getSongDetailHref, type SongDetailFrom } from "@/utils/navigation";
 
 type UpdateSongVariables = {
   songId: string;
   data: SongFormValuesType;
 };
 
-export const useUpdateSongMutation = () => {
+export const useUpdateSongMutation = (from?: SongDetailFrom) => {
   const queryClient = useQueryClient();
-  const { back } = useRouter();
+  const { replace } = useRouter();
 
   const { mutateAsync: updateSongFn, isPending } = useMutation({
     mutationFn: ({ songId, data }: UpdateSongVariables) =>
       updateSong(songId, data),
-    onSuccess: (data, { songId }) => {
+    onSuccess: (_data, { songId }) => {
       queryClient.invalidateQueries({ queryKey: songKeys.all });
       queryClient.invalidateQueries({ queryKey: songKeys.detail(songId) });
       toast.success("Música atualizada com sucesso!");
-      setTimeout(() => {
-        back();
-      }, 800);
+      replace(getSongDetailHref(songId, from));
     },
     onError: (error) => {
       toast.error(

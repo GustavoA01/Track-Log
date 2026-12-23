@@ -11,6 +11,19 @@ describe("SongNotes", () => {
     ).toHaveAttribute("href", "/musica/nova/?songId=song-1&focus=notes#notes");
   });
 
+  it("keeps the historico source when editing notes", () => {
+    render(
+      <SongNotes songId="song-1" notes="Praticar o refrão" from="historico" />,
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Editar anotações" }),
+    ).toHaveAttribute(
+      "href",
+      "/musica/nova/?songId=song-1&from=historico&focus=notes#notes",
+    );
+  });
+
   it("offers the shortcut even when the song has no notes", () => {
     render(<SongNotes songId="song-1" notes="" />);
 
