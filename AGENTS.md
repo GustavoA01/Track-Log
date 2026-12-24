@@ -13,6 +13,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Não adicione comentários ao código ao implementar ou alterar funcionalidades.
 - Siga o padrão existente na feature e mantenha boas práticas de programação.
 - Preserve alterações locais que não pertencem à tarefa. Evite refatorações e dependências sem necessidade.
+- Não abra o navegador na IDE para cada funcionalidade implementada, a menos que seja estritamente necessário
 - Use TypeScript, imports com alias `@/` e os componentes compartilhados de `src/components/ui`.
 - Use Tailwind CSS e os tokens de tema existentes; preserve acessibilidade, responsividade e navegação por teclado.
 - Mantenha as instruções de projeto neste arquivo, evitando duplicá-las em configurações específicas de um editor.

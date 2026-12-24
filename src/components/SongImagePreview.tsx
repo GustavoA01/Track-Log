@@ -6,12 +6,14 @@ type SongImagePreviewProps = {
   imageUrl?: string;
   className?: string;
   isFolder?: boolean;
+  hideLabel?: boolean;
 };
 
 export const SongImagePreview = ({
   imageUrl,
   className,
   isFolder = false,
+  hideLabel = false,
 }: SongImagePreviewProps) => {
   if (imageUrl) {
     return (
@@ -35,8 +37,12 @@ export const SongImagePreview = ({
         isFolder && "m-auto sm:max-w-64 ",
       )}
     >
-      <ImageIcon className="size-8 opacity-60" />
-      <p className="px-4 text-center text-xs select-none">Prévia da capa</p>
+      {!hideLabel && (
+        <>
+          <ImageIcon className="size-8 opacity-60" />
+          <p className="px-4 text-center text-xs select-none">Prévia da capa</p>
+        </>
+      )}
     </div>
   );
 };

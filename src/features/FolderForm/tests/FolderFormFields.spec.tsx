@@ -9,10 +9,14 @@ import {
 } from "@/data/schemas/folder-form";
 import { FolderFormFields } from "../container/FolderFormFields";
 
-function TestForm() {
+function TestForm({
+  defaultValues = folderFormDefaultValues,
+}: {
+  defaultValues?: FolderFormValuesType;
+}) {
   const methods = useForm<FolderFormValuesType>({
     resolver: zodResolver(folderFormSchema),
-    defaultValues: folderFormDefaultValues,
+    defaultValues,
   });
 
   return (
@@ -31,7 +35,10 @@ describe("FolderFormFields", () => {
 
     expect(screen.getByLabelText("Nome")).toBeInTheDocument();
     expect(screen.getByLabelText("URL da imagem")).toBeInTheDocument();
-    expect(screen.getByText("Prévia da capa")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Enviar foto da capa" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Clique ou arraste uma foto")).toBeInTheDocument();
   });
 
   it("shows validation error for empty name", async () => {
@@ -70,5 +77,40 @@ describe("FolderFormFields", () => {
         screen.getByRole("img", { name: "Prévia da capa" }),
       ).toHaveAttribute("src", "https://example.com/cover.jpg");
     });
+    expect(
+      screen.getByRole("button", { name: "Remover foto da capa" }),
+    ).toBeInTheDocument();
+  });
+
+  it("hides the url field and removes an uploaded cover", async () => {
+    const user = userEvent.setup();
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: true }),
+    }) as typeof fetch;
+
+    render(
+      <TestForm
+        defaultValues={{
+          name: "Rock",
+          imageUrl:
+            "https://res.cloudinary.com/demo/image/upload/v1/Track%20Log/cover.jpg",
+        }}
+      />,
+    );
+
+    expect(screen.queryByLabelText("URL da imagem")).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Remover foto da capa" }),
+    );
+
+    expect(await screen.findByLabelText("URL da imagem")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Remover foto da capa" }),
+    ).not.toBeInTheDocument();
+
+    global.fetch = originalFetch;
   });
 });

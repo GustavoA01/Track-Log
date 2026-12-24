@@ -1,7 +1,8 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef, type FormEvent } from "react";
 import { FormProvider } from "react-hook-form";
 import { getFolderById } from "@/actions/folders/getFolderById";
+import type { CoverImageSession } from "@/hooks/useCoverImageSession";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { FolderDialogHeader } from "../components/FolderDialogHeader";
 import { FolderFormFooter } from "../components/FolderFormFooter";
@@ -26,6 +27,7 @@ export const FolderDialog = ({
       open: editOpen,
       onOpenChange: editOnOpenChange,
     });
+  const coverSessionRef = useRef<CoverImageSession>(null);
 
   const { reset } = methods;
 
@@ -46,18 +48,42 @@ export const FolderDialog = ({
     loadFolder();
   }, [isEditing, folderId, open, reset]);
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      void coverSessionRef.current?.discardSessionUploads();
+    }
+
+    setOpen(nextOpen);
+  };
+
+  const handleCancel = async () => {
+    await coverSessionRef.current?.discardSessionUploads();
+    onCancel();
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    await methods.handleSubmit(async (values) => {
+      coverSessionRef.current?.commitSessionUploads();
+
+      try {
+        await onSubmit(values);
+      } catch (error) {
+        coverSessionRef.current?.rollbackSessionUploads();
+        throw error;
+      }
+    })();
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       {!isEditing && <NewFolderTrigger />}
       <DialogContent className="sm:max-w-md">
         <FolderDialogHeader isEditing={isEditing} />
         <FormProvider {...methods}>
-          <form
-            id="folder-form"
-            className="space-y-4"
-            onSubmit={methods.handleSubmit(onSubmit)}
-          >
-            <FolderFormFields />
+          <form id="folder-form" className="space-y-4" onSubmit={handleSubmit}>
+            <FolderFormFields coverSessionRef={coverSessionRef} />
           </form>
         </FormProvider>
 
@@ -65,7 +91,7 @@ export const FolderDialog = ({
           formId="folder-form"
           isSaving={isSaving}
           submitLabel={isEditing ? "Salvar alterações" : "Criar pasta"}
-          onCancel={onCancel}
+          onCancel={handleCancel}
         />
       </DialogContent>
     </Dialog>

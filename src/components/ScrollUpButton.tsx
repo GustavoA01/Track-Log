@@ -1,25 +1,11 @@
 "use client";
 import { ChevronUp } from "lucide-react";
 import { Button } from "./ui/button";
-import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useScrollUpButton } from "@/hooks/useScrollUpButton";
 
 export const ScrollUpButton = () => {
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setIsVisible(window.scrollY > 600);
-    onScroll();
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const handleScrollUp = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
+  const { isVisible, handleScrollUp } = useScrollUpButton();
 
   return (
     <Button

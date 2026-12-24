@@ -15,6 +15,7 @@ import {
   validateSongFolderIds,
 } from "@/actions/songs/folderUtils";
 import type { UpdateSongInput } from "../../data/types/actions";
+import { deleteUnusedManagedCover } from "@/actions/managedCover";
 
 export const updateSong = async (id: string, input: UpdateSongInput) => {
   const userId = await getCurrentUserId();
@@ -65,6 +66,10 @@ export const updateSong = async (id: string, input: UpdateSongInput) => {
 
   if (input.folderIds !== undefined) {
     await syncSongFolders(id, input.folderIds);
+  }
+
+  if (imageUrl !== undefined && existing.imageUrl !== imageUrl) {
+    await deleteUnusedManagedCover(existing.imageUrl);
   }
 
   const folderIds = await getSongFolderIds(id);

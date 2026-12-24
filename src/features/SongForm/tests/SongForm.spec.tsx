@@ -43,6 +43,44 @@ describe("SongForm", () => {
       screen.getByRole("button", { name: "Criar música" }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Anotações")).toBeInTheDocument();
+    expect(screen.getByLabelText("URL da imagem")).toBeInTheDocument();
+  });
+
+  it("hides the image url field when the cover comes from an upload", () => {
+    render(
+      <SongForm
+        song={{
+          ...song,
+          imageUrl:
+            "https://res.cloudinary.com/demo/image/upload/v1/Track%20Log/cover.jpg",
+        }}
+      />,
+    );
+
+    expect(screen.queryByLabelText("URL da imagem")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Remover foto da capa" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the image url field again after removing an uploaded cover", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <SongForm
+        song={{
+          ...song,
+          imageUrl:
+            "https://res.cloudinary.com/demo/image/upload/v1/Track%20Log/cover.jpg",
+        }}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Remover foto da capa" }),
+    );
+
+    expect(await screen.findByLabelText("URL da imagem")).toBeInTheDocument();
   });
 
   it("renders edit mode submit label", () => {
@@ -50,6 +88,9 @@ describe("SongForm", () => {
 
     expect(
       screen.getByRole("button", { name: "Salvar alterações" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Remover foto da capa" }),
     ).toBeInTheDocument();
   });
 

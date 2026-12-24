@@ -5,7 +5,11 @@ import { FieldError } from "@/components/FieldError";
 import { useFormContext } from "react-hook-form";
 import { SongFormValuesType } from "@/data/schemas/song-form";
 
-export const ExtraFields = () => {
+type ExtraFieldsProps = {
+  hideImageUrl?: boolean;
+};
+
+export const ExtraFields = ({ hideImageUrl = false }: ExtraFieldsProps) => {
   const {
     register,
     formState: { errors },
@@ -13,19 +17,21 @@ export const ExtraFields = () => {
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <div className="space-y-2 sm:col-span-2">
-        <FormFieldLabel htmlFor="imageUrl" icon={ImageIcon}>
-          URL da imagem
-        </FormFieldLabel>
-        <Input
-          id="imageUrl"
-          type="url"
-          placeholder="https://..."
-          aria-invalid={!!errors.imageUrl}
-          {...register("imageUrl")}
-        />
-        <FieldError message={errors.imageUrl?.message} />
-      </div>
+      {!hideImageUrl && (
+        <div className="space-y-2 sm:col-span-2">
+          <FormFieldLabel htmlFor="imageUrl" icon={ImageIcon}>
+            URL da imagem
+          </FormFieldLabel>
+          <Input
+            id="imageUrl"
+            type="url"
+            placeholder="https://..."
+            aria-invalid={!!errors.imageUrl}
+            {...register("imageUrl")}
+          />
+          <FieldError message={errors.imageUrl?.message} />
+        </div>
+      )}
 
       <div className="space-y-2">
         <FormFieldLabel htmlFor="videoUrl" icon={PlayCircle}>

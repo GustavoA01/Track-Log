@@ -11,7 +11,8 @@ import {
 import type { FolderType, SongType } from "@/data/types";
 import { FormFieldLabel } from "@/features/SongForm/components/FormFieldLabel";
 import { FormFooter } from "@/features/SongForm/components/FormFooter";
-import { SongImagePreview } from "@/components/SongImagePreview";
+import { CoverImageDropzone } from "@/components/CoverImageDropzone";
+import { useCoverImageSession } from "@/hooks/useCoverImageSession";
 import type { SongDetailFrom } from "@/utils/navigation";
 import { useSongForm } from "../hooks/useSongForm";
 import { BasicFields } from "./BasicFields";
@@ -46,6 +47,23 @@ export const SongForm = ({
     register,
   } = useSongForm(song, initialFolderIds, from);
 
+  const {
+    isUploadedCover,
+    setUploadedImage,
+    removeImage,
+    discardSessionUploads,
+  } = useCoverImageSession(imageUrl ?? "", (url) =>
+    methods.setValue("imageUrl", url, {
+      shouldDirty: true,
+      shouldValidate: true,
+    }),
+  );
+
+  const handleCancelForm = async () => {
+    await discardSessionUploads();
+    handleCancel();
+  };
+
   useEffect(() => {
     if (song) {
       reset(songToFormValues(song));
@@ -75,17 +93,23 @@ export const SongForm = ({
             <div>
               <h2 className="text-sm font-medium">Capa e recursos</h2>
               <p className="text-sm text-muted-foreground">
-                Links para imagem, vídeo de referência e tablatura.
+                Envie uma foto da capa ou informe o link da imagem, vídeo e
+                tablatura.
               </p>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[180px_minmax(0,1fr)] lg:items-start">
               <div className="mx-auto w-full max-w-45 space-y-2 lg:mx-0">
                 <FormFieldLabel icon={ImageIcon}>Prévia da capa</FormFieldLabel>
-                <SongImagePreview imageUrl={imageUrl || undefined} />
+                <CoverImageDropzone
+                  imageUrl={imageUrl || undefined}
+                  disabled={isSaving}
+                  onImageUrlChange={setUploadedImage}
+                  onRemove={imageUrl ? removeImage : undefined}
+                />
               </div>
 
-              <ExtraFields />
+              <ExtraFields hideImageUrl={isUploadedCover} />
             </div>
 
             <div className="space-y-2">
@@ -106,7 +130,7 @@ export const SongForm = ({
           <FormFooter
             isSaving={isSaving}
             submitLabel={isEditing ? "Salvar alterações" : "Criar música"}
-            handleCancel={handleCancel}
+            handleCancel={handleCancelForm}
           />
         </form>
       </FormProvider>

@@ -9,7 +9,7 @@ import {
 } from "@/data/schemas/song-form";
 import { ExtraFields } from "../container/ExtraFields";
 
-function ExtraFieldsForm() {
+function ExtraFieldsForm({ hideImageUrl = false }: { hideImageUrl?: boolean }) {
   const methods = useForm<SongFormValuesType>({
     resolver: zodResolver(songFormSchema),
     defaultValues: {
@@ -22,7 +22,7 @@ function ExtraFieldsForm() {
   return (
     <FormProvider {...methods}>
       <form noValidate onSubmit={methods.handleSubmit(jest.fn())}>
-        <ExtraFields />
+        <ExtraFields hideImageUrl={hideImageUrl} />
         <button type="submit">Enviar</button>
       </form>
     </FormProvider>
@@ -48,5 +48,13 @@ describe("ExtraFields", () => {
     expect(
       await screen.findByText("Informe uma URL válida"),
     ).toBeInTheDocument();
+  });
+
+  it("hides the image url field after a file upload", () => {
+    render(<ExtraFieldsForm hideImageUrl />);
+
+    expect(screen.queryByLabelText("URL da imagem")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Vídeo de referência")).toBeInTheDocument();
+    expect(screen.getByLabelText("Link da tablatura")).toBeInTheDocument();
   });
 });

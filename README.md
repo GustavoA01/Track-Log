@@ -7,7 +7,7 @@ Track Log é uma aplicação web para músicos organizarem seu repertório e aco
 ## ✨ Funcionalidades
 
 - **Autenticação de usuários** com Firebase (login, cadastro e recuperação de senha)
-- **Biblioteca de músicas**: cadastro de músicas com artista, gênero, instrumento, dificuldade, status de aprendizado (quero aprender, aprendendo, aprendida, pausada), anotações e links de referência (vídeo/tablatura)
+- **Biblioteca de músicas**: cadastro de músicas com artista, gênero, instrumento, dificuldade, status de aprendizado (quero aprender, aprendendo, aprendida, pausada), anotações, capa por upload ou URL e links de referência (vídeo/tablatura)
 - **Pastas (Folders)**: organização das músicas em pastas personalizadas, com cor e imagem de capa
 - **Sessões de prática**: início e término de sessões com cronômetro, registro de duração e observações
 - **Histórico**: listagem completa das sessões de prática já realizadas
@@ -91,7 +91,13 @@ NEXT_PUBLIC_FIREBASE_PROJECT_ID=
 NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
 NEXT_PUBLIC_FIREBASE_APP_ID=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+CLOUDINARY_FOLDER=Track Log
 ```
+
+As chaves do Cloudinary ficam no [Console](https://console.cloudinary.com/) em **Settings → API Keys**. Use `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` e `CLOUDINARY_API_SECRET` apenas no servidor. `CLOUDINARY_FOLDER` define a pasta da Media Library em que as capas serão salvas.
 
 ### Banco de dados
 
