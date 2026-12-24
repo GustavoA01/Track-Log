@@ -27,6 +27,7 @@ const MusicPage = async ({ params, searchParams }: MusicPageProps) => {
   return (
     <Suspense fallback={<DetailsLoading />}>
       <SongDetailContent
+        key={`${song.id}-${String(song.updatedAt)}-${song.imageUrl ?? ""}`}
         song={song}
         sessions={sessions}
         folders={folders}

@@ -14,7 +14,7 @@ type UpdateSongVariables = {
 
 export const useUpdateSongMutation = (from?: SongDetailFrom) => {
   const queryClient = useQueryClient();
-  const { replace } = useRouter();
+  const { replace, refresh } = useRouter();
 
   const { mutateAsync: updateSongFn, isPending } = useMutation({
     mutationFn: ({ songId, data }: UpdateSongVariables) =>
@@ -24,6 +24,7 @@ export const useUpdateSongMutation = (from?: SongDetailFrom) => {
       queryClient.invalidateQueries({ queryKey: songKeys.detail(songId) });
       toast.success("Música atualizada com sucesso!");
       replace(getSongDetailHref(songId, from));
+      refresh();
     },
     onError: (error) => {
       toast.error(

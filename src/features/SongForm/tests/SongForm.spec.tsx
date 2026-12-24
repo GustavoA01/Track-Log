@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SongForm } from "../container/SongForm";
 import { song, folders } from "./test-data";
@@ -122,5 +122,56 @@ describe("SongForm", () => {
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
 
     expect(replace).toHaveBeenCalledWith("/");
+  });
+
+  it("shows the cover preview after adding an image url while editing", async () => {
+    const user = userEvent.setup();
+
+    render(<SongForm song={{ ...song, imageUrl: undefined }} />);
+
+    await user.clear(screen.getByLabelText("URL da imagem"));
+    await user.type(
+      screen.getByLabelText("URL da imagem"),
+      "https://example.com/new-cover.jpg",
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("img", { name: "Prévia da capa" }),
+      ).toHaveAttribute("src", "https://example.com/new-cover.jpg");
+    });
+  });
+
+  it("shows the cover preview after uploading a photo while editing", async () => {
+    const user = userEvent.setup();
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        imageUrl:
+          "https://res.cloudinary.com/demo/image/upload/v1/Track%20Log/cover.jpg",
+      }),
+    }) as typeof fetch;
+
+    const { container } = render(
+      <SongForm song={{ ...song, imageUrl: undefined }} />,
+    );
+    const input = container.querySelector('input[type="file"]');
+
+    await user.upload(
+      input as HTMLInputElement,
+      new File(["cover"], "cover.jpg", { type: "image/jpeg" }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("img", { name: "Prévia da capa" }),
+      ).toHaveAttribute(
+        "src",
+        "https://res.cloudinary.com/demo/image/upload/v1/Track%20Log/cover.jpg",
+      );
+    });
+
+    global.fetch = originalFetch;
   });
 });

@@ -5,10 +5,11 @@ import { useUpdateSongMutation } from "../hooks/useUpdateSongMutation";
 import { validFormValues } from "./test-data";
 
 const replace = jest.fn();
+const refresh = jest.fn();
 const updateSong = jest.fn();
 
 jest.mock("next/navigation", () => ({
-  useRouter: () => ({ replace }),
+  useRouter: () => ({ replace, refresh }),
 }));
 
 jest.mock("sonner", () => ({
@@ -56,6 +57,7 @@ describe("useUpdateSongMutation", () => {
     });
 
     expect(replace).toHaveBeenCalledWith("/musica/song-1");
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the historico source after saving", async () => {
@@ -71,5 +73,6 @@ describe("useUpdateSongMutation", () => {
     });
 
     expect(replace).toHaveBeenCalledWith("/musica/song-1?from=historico");
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 });
